@@ -22,3 +22,7 @@ The schematic places 100 nF and 10 µF decoupling on VBUS. The design also uses 
 ## Validation scope
 
 The published evidence is the design. Bring-up would start with continuity and power checks, then verify USB enumeration and data transfer through the representative tether. The [powered underwater robot trials](https://matthewsakhno.com/engineering-a-modular-autonomous-underwater-vehicle/) are documented separately.
+
+## Engineering report and project files
+
+[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
