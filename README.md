@@ -27,8 +27,6 @@ The published evidence is the design. Bring-up would start with continuity and p
 
 <img src="docs/diagrams/usb-and-power-paths.png" width="512" alt="The USB-C tether sends data through ESD and common-mode protection and power through decoupling before the Jetson connector.">
 
-[Editable diagram source](docs/diagrams/usb-and-power-paths.mmd)
-
 This shows the intended signal and power paths through the board. The layout is a design reference. The underwater vehicle’s pool trials used a separate control setup.
 
 ## Engineering report and project files
