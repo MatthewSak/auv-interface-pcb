@@ -25,13 +25,9 @@ The published evidence is the design. Bring-up would start with continuity and p
 
 ## System overview
 
-```mermaid
-flowchart LR
-    Tether["External USB-C tether"] -->|"USB data"| Protection["ESD protection and common-mode filter"]
-    Protection -->|"Differential pair"| Jetson["Jetson-side connector"]
-    Tether -->|"VBUS and ground"| Supply["Power and decoupling"]
-    Supply --> Jetson
-```
+<img src="docs/diagrams/usb-and-power-paths.png" width="512" alt="The USB-C tether sends data through ESD and common-mode protection and power through decoupling before the Jetson connector.">
+
+[Editable diagram source](docs/diagrams/usb-and-power-paths.mmd)
 
 This shows the intended signal and power paths through the board. The layout is a design reference. The underwater vehicle’s pool trials used a separate control setup.
 

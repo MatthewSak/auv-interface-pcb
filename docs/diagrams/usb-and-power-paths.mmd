@@ -1,0 +1,5 @@
+flowchart LR
+    Tether["External USB-C tether"] -->|"USB data"| Protection["ESD protection and common-mode filter"]
+    Protection -->|"Differential pair"| Jetson["Jetson-side connector"]
+    Tether -->|"VBUS and ground"| Supply["Power and decoupling"]
+    Supply --> Jetson
