@@ -37,4 +37,4 @@ This shows the intended signal and power paths through the board. The layout is 
 
 ## Engineering report and project files
 
-[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
+[Engineering report (PDF)](docs/engineering-report.pdf) · [LaTeX source](docs/engineering-report.tex)

@@ -1,0 +1,125 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=22mm,bottom=21mm,left=22mm,right=22mm]{geometry}
+\usepackage{XCharter}
+\usepackage{xcolor,graphicx,tabularx,booktabs,tikz}
+\usepackage{titlesec,enumitem,needspace,fancyhdr,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+
+\definecolor{ink}{HTML}{1B2837}
+\definecolor{accent}{HTML}{106067}
+\definecolor{muted}{HTML}{506170}
+\definecolor{rulegray}{HTML}{C5D1D6}
+\definecolor{panel}{HTML}{F0F6F6}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdfauthor={Matthew Sakhno}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\linespread{1.05}
+\raggedbottom
+\setlist{topsep=2pt,itemsep=2pt,parsep=0pt,leftmargin=1.6em}
+\titleformat{\section}{\normalfont\sffamily\bfseries\large\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\sffamily\textcolor{muted}{Matthew Sakhno \enspace / \enspace Engineering report}}
+\fancyfoot[R]{\footnotesize\sffamily\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\newcommand{\reportheading}[1]{%
+  \noindent{\small\sffamily\bfseries\color{accent} ENGINEERING REPORT}\par\vspace{4pt}
+  {\raggedright\fontsize{23}{27}\selectfont\bfseries #1\par}\vspace{4pt}
+  {\small\sffamily\href{https://matthewsakhno.com/}{Matthew Sakhno}}\par
+  \vspace{4pt}{\color{rulegray}\hrule height 0.6pt}\vspace{8pt}}
+
+% Diagram boxes use the same labels and directions as the published report.
+\tikzset{component/.style={draw=accent,fill=panel,rounded corners=3pt,
+      minimum height=11mm,text width=27mm,align=center,inner sep=2mm,font=\small\sffamily},
+    cable/.style={draw=accent,thick,-{Stealth}},
+    edgecaption/.style={font=\scriptsize\sffamily,text=muted,align=center,fill=white,inner sep=1pt}}
+\hypersetup{pdftitle={USB-C tether interface PCB engineering report}}
+\begin{document}
+\reportheading{USB-C tether interface PCB}
+
+\textbf{Board design · June 2026}
+
+\Needspace{3\baselineskip}\section*{Design objective}
+
+I designed the schematic and layout in KiCad for a compact interface between the vehicle’s external USB-C tether and an onboard NVIDIA Jetson. The board needed to carry USB data and VBUS through a constrained space near thruster electronics. The design priorities were a direct differential path, local transient protection, and a continuous copper return plane.
+
+\Needspace{3\baselineskip}\section*{Signal path}
+
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm]
+  \node[component] (tether) {USB-C tether receptacle};
+  \node[component,right=of tether] (esd) {USBLC6-2SC6 protection array};
+  \node[component,right=of esd] (choke) {Common-mode choke};
+  \node[component,right=of choke] (jetson) {JST-GH link to Jetson};
+  \draw[cable] (tether) -- (esd);
+  \draw[cable] (esd) -- (choke);
+  \draw[cable] (choke) -- (jetson);
+\end{tikzpicture}\par
+\small\itshape USB signal path through the tether interface.
+\end{center}
+
+
+{\small\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Design choice} & \textbf{Purpose} \\
+\midrule
+Flow-through USBLC6-2SC6 array & Clamp transients on the USB inputs while keeping the data route direct through the footprint \\
+Common-mode choke & Address common-mode interference coupled from nearby equipment \\
+90 Ω nominal differential routing target & Keep the USB traces together along the board-level data route \\
+Top-copper data path without layer transitions & Avoid introducing vias into the differential route between the receptacle and the JST-GH connector \\
+VBUS routed on the bottom where it crosses the protection area & Leave room for the direct top-layer data path \\
+100 nF and 10 µF on VBUS and a continuous ground pour & Provide the published local decoupling arrangement and a return path across the board \\
+\bottomrule
+\end{tabularx}}
+
+
+The 90 Ω figure is a layout target. Actual impedance depends on the fabricated stackup and trace geometry. The published figures show the topology, the routed copper and the board packaging. They provide the design evidence for this case.
+
+\clearpage
+
+\Needspace{3\baselineskip}\section*{Validation plan}
+
+{\small\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Question} & \textbf{Planned check} \\
+\midrule
+Does the assembled board have the intended connectivity? & Inspect the assembly and verify continuity, polarity and the absence of shorts before power-up. \\
+Is the power path suitable for the application? & Check VBUS at each side of the interface, then observe behavior with the representative load and tether. \\
+Can the host enumerate a device through the assembly? & Connect the representative tether and verify enumeration and data transfer on the Jetson. \\
+How does the link behave in the installed environment? & Continue with repeatable transfer checks as the thruster electronics are energized, and record any link errors or disconnects. \\
+What impedance did fabrication achieve? & Review the stackup and impedance evidence from fabrication or use a suitable time-domain measurement if available. \\
+\bottomrule
+\end{tabularx}}
+
+
+The repository records a board design. Bring-up, signal-integrity measurements, and in-vehicle validation are future work. The separate \href{https://matthewsakhno.com/engineering-a-modular-autonomous-underwater-vehicle/\#pool-testing}{powered underwater robot trials} cover the ROV system described in that case study.
+
+\Needspace{3\baselineskip}\section*{Published evidence}
+
+\begin{itemize}
+
+\item
+
+\href{https://matthewsakhno.com/auv-interface-pcb-with-differential-routing/}{Case study and board render}
+
+\item
+
+\href{https://matthewsakhno.com/wp-content/uploads/2026/06/02-image1.webp}{Published schematic illustration}
+
+\item
+
+\href{https://github.com/MatthewSak/auv-interface-pcb/blob/main/README.md}{Repository overview}
+
+\end{itemize}
+
+\end{document}
