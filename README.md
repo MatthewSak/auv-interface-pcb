@@ -23,6 +23,18 @@ The schematic places 100 nF and 10 µF decoupling on VBUS. The design also uses 
 
 The published evidence is the design. Bring-up would start with continuity and power checks, then verify USB enumeration and data transfer through the representative tether. The [powered underwater robot trials](https://matthewsakhno.com/engineering-a-modular-autonomous-underwater-vehicle/) are documented separately.
 
+## System overview
+
+```mermaid
+flowchart LR
+    Tether["External USB-C tether"] -->|"USB data"| Protection["ESD protection and common-mode filter"]
+    Protection -->|"Differential pair"| Jetson["Jetson-side connector"]
+    Tether -->|"VBUS and ground"| Supply["Power and decoupling"]
+    Supply --> Jetson
+```
+
+This shows the intended signal and power paths through the board. The layout is a design reference. The underwater vehicle’s pool trials used a separate control setup.
+
 ## Engineering report and project files
 
 [Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
